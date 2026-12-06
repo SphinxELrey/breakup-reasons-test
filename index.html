@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>分手原因测试</title>
+<style>
+:root{--paper:#F4F2F0;--paper2:#E8E4E1;--ink:#26232C;--ink2:#4A4750;--ink3:#84818C;--line:#D8D3D0;--accent:#D84A6B}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;font-size:16px;line-height:1.7;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+.topbar{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:26px;font-size:13px;letter-spacing:.16em;color:var(--ink3)}
+h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:32px;line-height:1.3;margin:8px 0}
+.sub{color:var(--ink2)} .serif{font-family:"Songti SC","Noto Serif SC",serif}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px;text-align:center;text-decoration:none}
+.btn2{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-size:15px;cursor:pointer;margin-top:10px}
+.screen{display:none}.screen.on{display:block}
+.dimchip{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fff;cursor:pointer}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.progress{height:6px;background:var(--paper2);border-radius:3px;overflow:hidden}.progress i{display:block;height:100%;background:var(--accent);width:0}
+.opt{display:block;width:100%;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:10px 0;cursor:pointer;font-size:16px}
+.opt.on{border-color:var(--accent);background:#FBEEF1}
+.note{font-size:13px;color:var(--ink3)} .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.row{padding:10px 0;border-bottom:1px solid var(--line)}
+.rankbar{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ranknum{width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.track{height:8px;background:var(--paper2);border-radius:4px;overflow:hidden;flex:1}.track i{display:block;height:100%}
+.blur{filter:blur(9px);user-select:none}.blur2{filter:blur(6px);user-select:none}
+.paybox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;text-align:center}
+.price{font-size:32px;font-weight:800}
+</style>
+</head>
+<body><div class="wrap">
+<div class="topbar"><span>分手原因 · 排行测试</span><span id="topCount"></span></div>
+
+<section class="screen on" id="screen-intro">
+<h1 class="serif">你最有可能的分手原因排行</h1>
+<p class="sub">太粘人、控制欲强、缺乏安全感、不够成熟、沟通太差、缺乏主见、太自我、没有乐趣、作、情绪不稳定——十种最常见的分手原因。答 12 道题，算出你每一项的分数，排个名。</p>
+<p class="note">本版为自制版本，题目与解读为重新编写，仅供娱乐，不构成任何心理或医学建议。全部题目与算法在本地运行，不上传任何信息。</p>
+<div id="dimList"></div>
+<button class="btn" id="startBtn">开始测试</button>
+<div id="introHist" style="margin-top:14px"></div>
+</section>
+
+<section class="screen" id="screen-quiz">
+<div class="progress"><i id="pbar"></i></div><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--ink3)"><span id="qnum">QUESTION 01</span><span id="ppct">0%</span></div>
+<h2 class="serif" id="qtext" style="font-size:22px"></h2>
+<div id="opts"></div>
+<div style="display:flex;gap:10px"><button class="btn2" id="prevBtn" style="flex:1">上一题</button><button class="btn" id="nextBtn" style="flex:1;margin-top:10px">下一题</button></div>
+</section>
+
+<section class="screen" id="screen-pay">
+<div class="paybox">
+<div style="font-size:12px;letter-spacing:.14em;color:var(--ink3)">你的分手原因排行 · 已生成</div>
+<div id="payPreview" style="margin-top:12px"></div>
+<h2 style="margin:14px 0 4px">解锁完整报告</h2>
+<p class="sub" style="font-size:14px;margin:0">· 十项分手原因完整排行，带分数<br>· 最突出的核心原因详细解读<br>· 分手原因雷达图，一眼看清短板</p>
+<div class="price" style="margin-top:12px">¥1.00 <span style="font-size:13px;color:var(--ink3);font-weight:400">单次发电</span></div>
+<a class="btn" id="payLink" href="https://afdian.com/item/0b90b698f0b811f1b32652540083324c" target="_blank" rel="noopener">去爱发电支付 ¥1.00</a>
+<button class="btn" id="paidBtn" style="background:#2F4858">我已付款，验证并查看结果</button>
+<button class="btn2" id="payBackBtn">返回</button>
+<p class="note" id="payNote">通过爱发电安全支付，不展示个人收款码。付完回来点“我已付款”，本页会向爱发电核对这笔订单，核对通过才解锁，不再是点一下就看。</p>
+</div>
+</section>
+
+<section class="screen" id="screen-result">
+<div id="resHero"></div>
+<h3>你最有可能的分手原因排行</h3>
+<div id="resBars"></div>
+<h3>分手原因雷达图</h3>
+<div id="resRadar" class="card" style="text-align:center"></div>
+<h3>每一项怎么说</h3>
+<div id="resCards"></div>
+<button class="btn" id="copyBtn">复制结果文字</button>
+<button class="btn2" id="newTestBtn">重新测一次</button>
+<button class="btn2" id="backHistBtn">查看过往结果</button>
+<p class="note">以上内容纯属虚构，本测试为娱乐向创作，不构成心理学诊断、人格评测或任何现实建议。</p>
+</section>
+
+<section class="screen" id="screen-history">
+<h2>过往测试结果 <span id="hcount" class="note"></span></h2><div id="hlist"></div>
+<button class="btn2" id="histBackBtn">返回首页</button>
+<button class="btn2" id="clearHistBtn">清空记录</button>
+</section>
+<div id="toast" style="position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#26232C;color:#fff;padding:10px 16px;border-radius:20px;display:none"></div>
+</div>
+<script>
+// ---- 十项分手原因（颜色按截图里从上到下的条形颜色取）----
+const DIMS = {
+clingy:{name:"太粘人",tag:"想一直待在一起",color:"#D84A6B",desc:"你对陪伴的需求偏高，伴侣想一个人待一会儿的时候，你心里容易发空，总想确认对方还重不重视你。爱得深不是错，但一直贴着会让对方觉得喘不过气，适当给彼此留点空间，关系反而更稳。"},
+  control:{name:"控制欲强",tag:"总想替对方拿主意",color:"#3B6FD4",desc:"你习惯把关系攥在手里，对方的行踪、决定、朋友圈都想过问。出发点常常是担心和在乎，但在对方看来，关心很容易变成管束。试着把“替你决定”换成“听你说说”，对方会更愿意靠近你。"},
+  insecure:{name:"缺乏安全感",tag:"总怕被丢下",color:"#4CAF6D",desc:"你害怕失去，害怕被忽视，所以总想从对方的回复速度、语气里找证据，确认自己还被爱着。可是不停试探只会让你更焦虑。真正的安全感不是对方给的，是你知道就算一个人，也能把日子过好。"},
+  immature:{name:"不够成熟",tag:"遇到事容易慌",color:"#45A29E",desc:"遇到问题的时候，你的第一反应常常是逃避、赌气，或者等着对方先解决。成熟不是不犯错，是愿意把问题摊开来想办法。先学会处理自己的情绪，再处理两个人的事，关系会少很多内耗。"},
+  comm:{name:"沟通太差",tag:"有话不说，靠猜",color:"#8B5CF6",desc:"你不是不想沟通，是不知道怎么开口，怕一说就吵起来，于是选择沉默。但沉默在感情里不会自己消失，只会变成误会。试着从一句“我有点难过”开始说，真诚的表达比完美的表达有用得多。"},
+  nodecide:{name:"缺乏主见",tag:"什么都听对方的",color:"#A3C93A",desc:"你太体贴了，怕让人失望，于是习惯顺从，连自己真正想要什么都忘了说。爱情里两个独立的人才能并肩走，试着在小事上先说“我喜欢这样”，对方反而会更尊重你。"},
+  selfish:{name:"太自我",tag:"先想自己，再想对方",color:"#E0526E",desc:"很多时候你不是故意的，只是习惯先从自己的感受出发，对方的需求常常排在后面。久而久之，对方会觉得这段关系里只有你一个人。偶尔换位想一想，对方感受到被在乎，关系才有来有往。"},
+  boring:{name:"没有乐趣",tag:"日子过成了例行公事",color:"#2FA08C",desc:"热恋期过去之后，你们的生活慢慢只剩下吃饭、睡觉、刷手机，新鲜感越来越少。不是不爱了，是没人再往关系里加新东西。偶尔一起做点没做过的事，感情是需要经营的，不是放着就会自己变好。"},
+  zuo:{name:"作",tag:"用闹来确认被爱",color:"#7C5CFC",desc:"你闹脾气的时候，往往不是真的生气，是想确认对方还在不在乎你。只是这种确认方式太耗人，对方哄一次两次还行，哄多了也会累。想被在乎就直接说出来，温柔的表达比一场冷战管用。"},
+  unstable:{name:"情绪不稳定",tag:"一点就着，事后又后悔",color:"#8A8F98",desc:"你的情绪来得很快，一句话不对就炸了，炸完又后悔，觉得自己说重了。对方不是怕你生气，是怕不知道哪句话又会踩雷。情绪上来的时候先停十秒，等心跳慢下来再开口，关系会少很多不必要的伤。"}
+};
+const ORDER = ['clingy','control','insecure','immature','comm','nodecide','selfish','boring','zuo','unstable'];
+// ---- 爱发电真验证配置（与十二系共用同一个 ¥1 商品）----
+// PLAN_ID 是爱发电商品/方案的 id（就是商品页链接里那串）。
+// PRODUCT_TYPE 是不确定的点：/item/ 页面一般是“商品”，对应 product_type=1；
+// 如果爱发电开发者后台的 query-plan 查出来这个 id 其实是“方案”，
+// 就把这里改成 0，重新部署即可。不要把 user_id / API token 写在这里，
+// 它们只能放在 Netlify 后台的环境变量里，由 netlify/functions/verify-order.js 读取。
+const AFDIAN_PLAN_ID = '0b90b698f0b811f1b32652540083324c';
+const AFDIAN_PRODUCT_TYPE = 1; // 1 = 售卖方案，0 = 常规方案；2026-12-06 浏览器实测：点商品页“发电”按钮跳到的下单链接是 product_type=1 且必须带 sku 参数，缺 sku 才会报“该方案是售卖类型，接口不正确”
+const AFDIAN_SKU_ID = '0b93540cf0b811f1be5052540083324c'; // 商品“型号1”的 sku_id，2026-12-06 从商品页实际下单链接里取到的
+// ---- 题目（自编，12 道单选，每项 4 个选项，各对应一项原因）----
+// 每选一个选项，该原因 +2 分；每项原因在 12 道题里共出现 4 或 5 次，
+// 分数 = 得分 / (2 × 出现次数) × 100，四舍五入到整数。
+const QS = [
+{q:"对方半天没回消息，你的第一反应是？",opts:[{k:"insecure",t:"是不是我哪里说错话了，越想越慌"},{k:"unstable",t:"火一下子上来，想发点什么过去"},{k:"nodecide",t:"等着吧，ta回了我再回"},{k:"control",t:"去看ta在不在线、刚给谁点了赞"}]},
+  {q:"吵完架之后，你通常会怎么做？",opts:[{k:"comm",t:"不说了，冷着，等时间过去"},{k:"zuo",t:"更来劲了，非要对方先低头哄我"},{k:"unstable",t:"话说得很重，说完马上就后悔"},{k:"immature",t:"躲起来，等对方来找我"}]},
+  {q:"对方说今晚想一个人待会儿，你的第一反应是？",opts:[{k:"clingy",t:"不行，我想跟你待在一起"},{k:"control",t:"一个人待着？是不是在躲我"},{k:"insecure",t:"是不是我惹ta不高兴了"},{k:"boring",t:"哦，那我自己找点事做"}]},
+  {q:"对方和异性朋友单独吃饭，你心里怎么想？",opts:[{k:"control",t:"必须问清楚是谁、在哪、几点回"},{k:"insecure",t:"嘴上说没事，心里翻来覆去地想"},{k:"selfish",t:"我不喜欢，你就别去了"},{k:"unstable",t:"越想越气，忍不住要发作"}]},
+  {q:"约好了周末出门，对方临时说不想去了，你会？",opts:[{k:"selfish",t:"我都安排好了，你必须去"},{k:"immature",t:"那我也不去了，谁都别出门"},{k:"zuo",t:"行啊，那你以后也别约我"},{k:"comm",t:"不说原因，闷着生气"}]},
+  {q:"平时相处，你最看重的是什么？",opts:[{k:"clingy",t:"天天腻在一起才有安全感"},{k:"boring",t:"有意思就行，平淡点也没关系"},{k:"nodecide",t:"ta喜欢什么我就陪什么"},{k:"selfish",t:"我开心最重要"}]},
+  {q:"对方认真指出你一个小毛病，你的第一反应是？",opts:[{k:"selfish",t:"你怎么不说你自己呢"},{k:"unstable",t:"当场就炸了，觉得被针对"},{k:"immature",t:"低头不说话，假装没听见"},{k:"comm",t:"嗯一声，然后再也不提"}]},
+  {q:"遇到要两个人一起拿主意的事，你通常？",opts:[{k:"nodecide",t:"你定吧，我都行"},{k:"control",t:"听我的，我想得比较周全"},{k:"immature",t:"拖着不决定，等对方先开口"},{k:"clingy",t:"只要跟你在一起，选什么都行"}]},
+  {q:"感情慢慢变平淡了，你心里什么感觉？",opts:[{k:"boring",t:"跟以前不一样了，没意思了"},{k:"clingy",t:"是不是ta不喜欢我了，得抓紧一点"},{k:"zuo",t:"故意闹一闹，看ta还重不重视我"},{k:"insecure",t:"总觉得ta在慢慢走远"}]},
+  {q:"对方忙起来连续几天没空陪你，你会？",opts:[{k:"clingy",t:"天天发消息问在干嘛"},{k:"zuo",t:"发脾气，让ta知道我不高兴"},{k:"unstable",t:"忍几天，然后一次全爆发出来"},{k:"insecure",t:"开始怀疑，是不是有人了"}]},
+  {q:"你们对一件事意见不一样，你会怎么处理？",opts:[{k:"control",t:"我是对的，按我说的来"},{k:"selfish",t:"反正我不会改，你看着办"},{k:"comm",t:"懒得争，各干各的"},{k:"nodecide",t:"你说得对，都听你的"}]},
+  {q:"回想你们最近一次冷战，主要是因为什么？",opts:[{k:"comm",t:"有话没说清楚，越猜越错"},{k:"boring",t:"日子过得没意思，借题发挥"},{k:"immature",t:"一点小事，谁也不肯先让步"},{k:"zuo",t:"我想让ta哄我，结果越闹越僵"}]}
+];
+// 每项原因在题库里出现的次数（由题目算出，用来把分数归一化到 0-100）。
+const APPEAR = {};
+ORDER.forEach(k=>{ APPEAR[k]=0; });
+QS.forEach(q=>{ q.opts.forEach(o=>{ APPEAR[o.k]=(APPEAR[o.k]||0)+1; }); });
+const state={idx:0,answers:new Array(QS.length).fill(null)};
+let advancing=false, RESULT=null;
+let ORDER_ID=null, ORDER_RESULT_T=null;
+function newOrderId(){
+  const bytes=new Uint8Array(6);
+  if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+  else bytes.forEach((_,i)=>{bytes[i]=Math.floor(Math.random()*256)});
+  const hex=Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
+  return 'br-'+Date.now().toString(36)+'-'+hex;
+}
+function ensureOrderId(rec){
+  if(ORDER_ID && ORDER_RESULT_T===rec.t) return ORDER_ID;
+  try{ const saved=sessionStorage.getItem('mybr_order_id'); const savedT=sessionStorage.getItem('mybr_order_t');
+    if(saved && savedT && Number(savedT)===rec.t){ ORDER_ID=saved; ORDER_RESULT_T=rec.t; return ORDER_ID; } }catch(e){}
+  ORDER_ID=newOrderId(); ORDER_RESULT_T=rec.t;
+  try{ sessionStorage.setItem('mybr_order_id',ORDER_ID); sessionStorage.setItem('mybr_order_t',String(rec.t)); }catch(e){}
+  return ORDER_ID;
+}
+const HKEY='mybr_paywall_history_v1';
+function loadHist(){ try{const r=localStorage.getItem(HKEY); const a=r?JSON.parse(r):[]; return Array.isArray(a)?a:[]}catch(e){return[]} }
+function saveHist(rec){ try{const h=loadHist(); h.unshift(rec); if(h.length>30) h.length=30; localStorage.setItem(HKEY,JSON.stringify(h))}catch(e){} }
+function fmtDate(ts){ const d=new Date(ts); const p=n=>String(n).padStart(2,'0'); return p(d.getMonth()+1)+'/'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }
+const $=s=>document.querySelector(s);
+function toast(m){ const t=$('#toast'); t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200); }
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); document.getElementById(id).classList.add('on'); window.scrollTo(0,0); }
+const LETTERS=['A','B','C','D'];
+function renderQ(){ const cur=QS[state.idx]; const sel=state.answers[state.idx]; $('#qnum').textContent='QUESTION '+String(state.idx+1).padStart(2,'0'); $('#qtext').textContent=cur.q; const box=$('#opts'); box.innerHTML=''; cur.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='opt'+(sel===i?' on':''); b.innerHTML='<span>'+LETTERS[i]+' · </span><span>'+o.t+'</span>'; b.addEventListener('click',()=>choose(i)); box.appendChild(b); }); const done=state.answers.filter(a=>a!==null).length; $('#pbar').style.width=(done/QS.length*100)+'%'; $('#ppct').textContent=Math.round(done/QS.length*100)+'%'; $('#topCount').textContent=(state.idx+1)+' / '+QS.length; $('#prevBtn').disabled=state.idx===0; $('#nextBtn').disabled=sel===null; $('#nextBtn').textContent=state.idx===QS.length-1?'看结果':'下一题'; }
+function choose(i){ if(advancing) return; state.answers[state.idx]=i; renderQ(); advancing=true; setTimeout(()=>{ advancing=false; if(state.idx<QS.length-1){state.idx++; renderQ(); return;} const miss=state.answers.findIndex(a=>a===null); if(miss!==-1){state.idx=miss; renderQ(); toast('还有题没选，已跳回第 '+(miss+1)+' 题'); return;} compute(); },230); }
+$('#prevBtn').addEventListener('click',()=>{ if(state.idx>0){state.idx--; renderQ();} });
+$('#nextBtn').addEventListener('click',()=>{ if(state.answers[state.idx]===null){toast('请先选一个'); return;} if(state.idx<QS.length-1){state.idx++; renderQ();} else { const miss=state.answers.findIndex(a=>a===null); if(miss!==-1){state.idx=miss; renderQ(); toast('还有题没选，已跳回第 '+(miss+1)+' 题'); return;} compute(); } });
+function computeScores(answers){
+  const raw={}; ORDER.forEach(k=>{raw[k]=0});
+  answers.forEach((ai,qi)=>{ if(ai===null||ai===undefined) return; const o=QS[qi].opts[ai]; if(o) raw[o.k]+=2; });
+  const scores={}; ORDER.forEach(k=>{ scores[k]=Math.round(raw[k]/(2*APPEAR[k])*100); });
+  const ranked=ORDER.slice().sort((a,b)=>scores[b]-scores[a]);
+  return {scores, ranked};
+}
+function compute(){ const r=computeScores(state.answers); RESULT={t:Date.now(),scores:r.scores,ranked:r.ranked}; showPaywall(RESULT); }
+function showPaywall(rec){ const k1=rec.ranked[0];
+  const oid=ensureOrderId(rec);
+  const link=$('#payLink');
+  if(link) link.href='https://afdian.com/order/create?plan_id='+encodeURIComponent(AFDIAN_PLAN_ID)+'&product_type='+AFDIAN_PRODUCT_TYPE+'&sku='+encodeURIComponent(JSON.stringify([{sku_id:AFDIAN_SKU_ID,count:1}]))+'&custom_order_id='+encodeURIComponent(oid);
+  $('#payPreview').innerHTML='<div style="font-size:28px;font-weight:800" class="blur">'+DIMS[k1].name+'</div><div class="blur2" style="font-size:13px;color:var(--ink3)">最突出的核心原因 · '+rec.scores[k1]+' 分</div><div style="font-size:12px;color:var(--ink3);margin-top:6px">结果已算好，先锁起来了</div>'; show('screen-pay'); }
+$('#paidBtn').addEventListener('click',async ()=>{ if(!RESULT) return;
+  const btn=$('#paidBtn'); const oldLabel=btn.textContent;
+  btn.disabled=true; btn.textContent='正在向爱发电核对订单…'; toast('正在向爱发电核对订单…');
+  try{
+    const oid=ensureOrderId(RESULT);
+    const res=await fetch('/.netlify/functions/verify-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({custom_order_id:oid})});
+    const data=await res.json();
+    if(data && data.paid){
+      saveHist(RESULT); renderResult(RESULT); show('screen-result');
+      ORDER_ID=null; ORDER_RESULT_T=null;
+      try{ sessionStorage.removeItem('mybr_order_id'); sessionStorage.removeItem('mybr_order_t'); }catch(e){}
+      return;
+    }
+    const msg=(data && data.message) ? data.message : '还没查到这笔付款，等十几秒再点一次';
+    toast(msg);
+  }catch(e){
+    toast('网络有点问题，没能连上核对服务，稍后再试');
+  }finally{
+    btn.disabled=false; btn.textContent=oldLabel;
+  }
+});
+$('#payBackBtn').addEventListener('click',()=>{ show('screen-quiz'); });
+function radarSVG(rec){
+  const cx=130, cy=130, R=88, n=ORDER.length;
+  const pt=(i,r)=>{ const a=(-90+i*360/n)*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)]; };
+  const poly=(frac)=>ORDER.map((k,i)=>pt(i, R*frac).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const dataPts=ORDER.map((k,i)=>pt(i, R*rec.scores[k]/100).map(v=>v.toFixed(1)).join(',')).join(' ');
+  let axes='', labels='';
+  ORDER.forEach((k,i)=>{ const [x,y]=pt(i,R); axes+='<line x1="'+cx+'" y1="'+cy+'" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#E3DEDB" stroke-width="1"/>';
+    const [lx,ly]=pt(i,R+16); labels+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#4A4750">'+DIMS[k].name+'</text>'; });
+  return '<svg viewBox="0 0 260 260" style="max-width:340px;width:100%">'
+    +'<polygon points="'+poly(1)+'" fill="none" stroke="#D8D3D0"/>'
+    +'<polygon points="'+poly(0.66)+'" fill="none" stroke="#E3DEDB"/>'
+    +'<polygon points="'+poly(0.33)+'" fill="none" stroke="#E3DEDB"/>'
+    +axes
+    +'<polygon points="'+dataPts+'" fill="rgba(216,74,107,0.25)" stroke="#D84A6B" stroke-width="2"/>'
+    +labels+'</svg>';
+}
+function renderResult(rec){ const {scores,ranked}=rec; const k1=ranked[0]; const d1=DIMS[k1]; document.body.style.setProperty('--accent',d1.color);
+  $('#resHero').innerHTML='<div style="font-size:12px;letter-spacing:.14em;color:var(--ink3)">最突出的核心原因</div><div style="font-size:32px;font-weight:800;color:'+d1.color+'">'+d1.name+' <span style="font-size:18px">'+scores[k1]+' 分</span></div><p>'+d1.desc+'</p>';
+  $('#resBars').innerHTML=ranked.map((k,i)=>{const d=DIMS[k]; return '<div class="rankbar"><span class="ranknum" style="background:'+d.color+'">'+(i+1)+'</span><span style="width:92px;flex:none">'+d.name+'</span><div class="track"><i style="width:'+scores[k]+'%;background:'+d.color+'"></i></div><span style="width:34px;text-align:right;flex:none">'+scores[k]+'</span></div>'}).join('');
+  $('#resRadar').innerHTML=radarSVG(rec);
+  $('#resCards').innerHTML=ranked.map(k=>{const d=DIMS[k]; return '<div class="card"><b>'+d.name+'</b> <span class="note">'+d.tag+' · '+scores[k]+' 分</span><p>'+d.desc+'</p></div>'}).join('');
+  $('#copyBtn').onclick=()=>{ const txt='我的分手原因排行：'+ranked.map((k,i)=>(i+1)+'.'+DIMS[k].name+' '+scores[k]+'分').join('｜')+'\n最突出的核心原因：'+d1.name+' '+scores[k1]+'分'; if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>toast('已复制到剪贴板')).catch(()=>toast('复制失败，可长按选择文字')); };
+}
+function renderHistory(){ const h=loadHist(); $('#hcount').textContent=h.length+' 条'; const box=$('#hlist'); if(!h.length){box.innerHTML='<div class="card">还没有记录。做完一次测试，结果会自动保存在这里。</div>'}else{ box.innerHTML=h.map((rec,i)=>{const top=DIMS[rec.ranked[0]]; const pc=rec.ranked.slice(0,3).map(k=>DIMS[k].name+' '+rec.scores[k]+'分').join('　'); return '<button class="dimchip" data-i="'+i+'" style="width:100%;text-align:left"><span class="dot" style="background:'+top.color+'"></span><span>'+fmtDate(rec.t)+' · '+top.name+'</span><span class="note">'+pc+'</span></button>'}).join(''); box.querySelectorAll('.dimchip').forEach(el=>{el.addEventListener('click',()=>{const rec=loadHist()[Number(el.dataset.i)]; if(!rec){toast('这条记录已不存在');return;} RESULT=rec; renderResult(rec); show('screen-result');})}); } }
+(function buildDimList(){ const box=$('#dimList'); ORDER.forEach(k=>{const d=DIMS[k]; const el=document.createElement('div'); el.className='dimchip'; el.innerHTML='<span class="dot" style="background:'+d.color+'"></span><span><b>'+d.name+'</b> <span class="note">'+d.tag+'</span></span>'; el.addEventListener('click',()=>{toast(d.name+'：'+d.desc)}); box.appendChild(el);}); })();
+function refreshIntro(){ const h=loadHist(); $('#introHist').innerHTML=h.length?'<button class="btn2" id="introHistBtn">查看过往结果（'+h.length+' 条）</button>':''; const b=$('#introHistBtn'); if(b) b.addEventListener('click',()=>{renderHistory(); show('screen-history');}); }
+$('#startBtn').addEventListener('click',()=>{ state.idx=0; state.answers=new Array(QS.length).fill(null); RESULT=null; renderQ(); show('screen-quiz'); });
+$('#newTestBtn').addEventListener('click',()=>{ state.idx=0; state.answers=new Array(QS.length).fill(null); RESULT=null; renderQ(); show('screen-quiz'); });
+$('#backHistBtn').addEventListener('click',()=>{renderHistory(); show('screen-history');});
+$('#histBackBtn').addEventListener('click',()=>{show('screen-intro'); refreshIntro();});
+$('#clearHistBtn').addEventListener('click',()=>{try{localStorage.removeItem(HKEY)}catch(e){} renderHistory();});
+refreshIntro();
+</script>
+</body>
+</html>
